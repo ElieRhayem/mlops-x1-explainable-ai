@@ -119,3 +119,120 @@ def test_unknown_model_variant(client):
     )
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "age",
+    [17, 101],
+)
+def test_invalid_age(client, age):
+    payload = get_payload("model_b_without_duration")
+    payload["age"] = age
+
+    response = client.post("/explain", json=payload)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "day",
+    [0, 32],
+)
+def test_invalid_day_of_month(client, day):
+    payload = get_payload("model_b_without_duration")
+    payload["day_of_week"] = day
+
+    response = client.post("/explain", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_negative_campaign(client):
+    payload = get_payload("model_b_without_duration")
+    payload["campaign"] = 0
+
+    response = client.post("/explain", json=payload)
+
+    assert response.status_code == 422
+
+
+def test_negative_duration(client):
+    payload = get_payload("model_a_all_features")
+    payload["duration"] = -1
+
+    response = client.post("/explain", json=payload)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "model_a_all_features",
+        "model_b_without_duration",
+    ],
+)
+def test_prediction_consistency(client, variant):
+    response = client.post(
+        "/explain",
+        json=get_payload(variant),
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    expected_prediction = int(
+        data["subscription_probability"] >= 0.5
+    )
+
+    assert data["prediction"] == expected_prediction
+
+    expected_label = (
+        "yes" if expected_prediction == 1 else "no"
+    )
+
+    assert data["prediction_label"] == expected_label
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "model_a_all_features",
+        "model_b_without_duration",
+    ],
+)
+def test_explanation_structure(client, variant):
+    response = client.post(
+        "/explain",
+        json=get_payload(variant),
+    )
+
+    assert response.status_code == 200
+
+    explanation = response.json()["explanation"]
+
+    importance = explanation["global_permutation_importance"]
+
+    assert len(importance) > 0
+
+    for item in importance:
+        assert "feature" in item
+        assert "importance_mean" in item
+        assert "importance_std" in item
+
+    ice = explanation["individual_ice"]
+
+    for feature, profile in ice.items():
+        assert profile["feature"] == feature
+
+        assert len(profile["values"]) > 0
+
+        assert len(profile["values"]) == len(
+            profile["subscription_probabilities"]
+        )
+
+        assert all(
+            0 <= probability <= 1
+            for probability in profile["subscription_probabilities"]
+        )
