@@ -221,3 +221,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# X1 project exclusions
+
+# Python environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Dataset files
+data/raw/*
+data/processed/*
+
+# MLflow local tracking
+mlruns/
+
+# Generated model files
+*.joblib
+*.pkl
+*.pickle
+
+# Generated artifacts
+artifacts/figures/*
+artifacts/reports/*
+
+# Environment secrets
+.env
+.env.*
+
+# IDE
+.vscode/

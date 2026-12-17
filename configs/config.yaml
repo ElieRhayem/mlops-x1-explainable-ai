@@ -1,0 +1,28 @@
+﻿project:
+  name: mlops-x1-explainable-ai
+  description: Global Explanations Reveal Leakage
+  dataset: bank-full
+  dataset_id: 222
+  random_seed: 42
+
+data:
+  test_size: 0.20
+  stratify: true
+
+model:
+  algorithm: GradientBoostingClassifier
+  random_state: 42
+
+explainability:
+  permutation:
+    n_repeats: 20
+    scoring: roc_auc
+
+  partial_dependence:
+    features:
+      - duration
+      - pdays
+      - month
+
+mlflow:
+  experiment_name: x1-bank-marketing-leakage

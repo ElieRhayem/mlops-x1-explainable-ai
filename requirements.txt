@@ -1,0 +1,24 @@
+﻿# Data processing
+numpy==1.26.4
+pandas==2.2.3
+
+# Machine Learning
+scikit-learn==1.5.2
+ucimlrepo==0.0.7
+joblib==1.4.2
+
+# Explainable AI and visualization
+matplotlib==3.9.2
+
+# MLOps
+mlflow==2.19.0
+
+# API
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+
+# Testing and code quality
+httpx==0.28.1
+pytest==8.3.4
+ruff==0.8.6
