@@ -256,3 +256,8 @@ artifacts/reports/*
 
 # IDE
 .vscode/
+
+# Local MLflow databases
+*.db
+*.db-shm
+*.db-wal
