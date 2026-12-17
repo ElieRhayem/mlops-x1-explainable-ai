@@ -1,0 +1,39 @@
+artifact_path: model
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.9
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.5.2
+mlflow_version: 2.19.0
+model_size_bytes: 149676
+model_uuid: 40c7a8793f8a45cdb07858e431710dbc
+run_id: ee8932d061614e7aaf75d9a4a803b4c0
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "long", "name": "age", "required": true}, {"type": "long", "name":
+    "balance", "required": true}, {"type": "long", "name": "day_of_week", "required":
+    true}, {"type": "long", "name": "duration", "required": true}, {"type": "long",
+    "name": "campaign", "required": true}, {"type": "long", "name": "pdays", "required":
+    true}, {"type": "long", "name": "previous", "required": true}, {"type": "string",
+    "name": "job", "required": true}, {"type": "string", "name": "marital", "required":
+    true}, {"type": "string", "name": "education", "required": true}, {"type": "string",
+    "name": "default", "required": true}, {"type": "string", "name": "housing", "required":
+    true}, {"type": "string", "name": "loan", "required": true}, {"type": "string",
+    "name": "contact", "required": true}, {"type": "string", "name": "month", "required":
+    true}, {"type": "string", "name": "poutcome", "required": false}]'
+  outputs: '[{"type": "long", "required": true}]'
+  params: null
+utc_time_created: '2026-12-17 19:45:09.009382'

@@ -2,7 +2,6 @@
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-
 import mlflow
 import mlflow.sklearn
 import pandas as pd
@@ -14,12 +13,24 @@ from src.x1.api.schemas import (
     ExplanationResponse,
 )
 from src.x1.preprocessing import select_features
-
+from src.x1.monitoring import (
+    initialize_monitoring_db,
+    log_prediction,
+    get_monitoring_summary,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-MLFLOW_DB = PROJECT_ROOT / "mlflow.db"
-TRACKING_URI = f"sqlite:///{MLFLOW_DB.as_posix()}"
+MODEL_NAME = "X1_BankMarketing_GradientBoosting"
+
+MODEL_PATHS = {
+    "model_a_all_features": (
+        PROJECT_ROOT / "models" / "model_a_all_features"
+    ),
+    "model_b_without_duration": (
+        PROJECT_ROOT / "models" / "model_b_without_duration"
+    ),
+}
 
 MODEL_NAME = "X1_BankMarketing_GradientBoosting"
 
@@ -37,23 +48,28 @@ TRAIN_FILE = PROJECT_ROOT / "data" / "processed" / "train.csv"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    mlflow.set_tracking_uri(TRACKING_URI)
-    mlflow.set_registry_uri(TRACKING_URI)
 
-    print("Loading registered models...")
+    print("Loading portable models...")
 
     app.state.models = {}
 
-    for variant, version in MODEL_VERSIONS.items():
-        uri = f"models:/{MODEL_NAME}/{version}"
+    for variant, model_path in MODEL_PATHS.items():
 
-        app.state.models[variant] = mlflow.sklearn.load_model(uri)
+        if not model_path.exists():
+            raise FileNotFoundError(
+                f"Model not found: {model_path}"
+            )
 
-        print(f"Loaded {variant}, version {version}")
+        app.state.models[variant] = (
+            mlflow.sklearn.load_model(str(model_path))
+        )
+
+        print(f"Loaded {variant}")
 
     app.state.importance = {}
 
-    for variant in MODEL_VERSIONS:
+    for variant in MODEL_PATHS:
+
         path = IMPORTANCE_DIR / (
             f"{variant}_permutation_importance.csv"
         )
@@ -68,6 +84,10 @@ async def lifespan(app: FastAPI):
     app.state.train_data = pd.read_csv(TRAIN_FILE)
 
     print("ALL_MODELS_AND_EXPLANATIONS_LOADED")
+
+    initialize_monitoring_db()
+
+    print("PREDICTION_MONITORING_INITIALIZED")
 
     yield
 
@@ -92,6 +112,10 @@ def health(request: Request):
         "loaded_models": list(request.app.state.models.keys()),
     }
 
+@app.get("/monitoring/summary")
+def monitoring_summary():
+
+    return get_monitoring_summary()
 
 def get_ice_profile(
     model,
@@ -230,6 +254,13 @@ def explain(
     elapsed_ms = (
         time.perf_counter() - start_time
     ) * 1000
+
+    log_prediction(
+        model_variant=variant,
+        prediction=prediction,
+        probability=probability,
+        computation_time_ms=round(elapsed_ms, 3),
+    )
 
     return ExplanationResponse(
         model_variant=variant,

@@ -261,3 +261,21 @@ artifacts/reports/*
 *.db
 *.db-shm
 *.db-wal
+
+# Local backups
+backups/
+
+# Docker persistent local data
+docker-data/
+
+# Include portable MLflow model artifacts
+!models/
+!models/**/
+!models/**/*.pkl
+
+# Required runtime inputs for API tests and Docker builds
+!data/processed/train.csv
+
+!artifacts/reports/explainability/
+artifacts/reports/explainability/*
+!artifacts/reports/explainability/*.csv

@@ -1,4 +1,5 @@
-﻿.venv/
+﻿
+.venv/
 .git/
 .github/
 __pycache__/
@@ -6,8 +7,24 @@ __pycache__/
 .ruff_cache/
 mlruns/
 notebooks/
-data/
-artifacts/
 .env
+.env.*
 .vscode/
 *.pyc
+*.db
+backups/
+docker-data/
+
+# Exclude datasets except the API training dataset
+data/*
+!data/processed/
+data/processed/*
+!data/processed/train.csv
+
+# Exclude generated artifacts except required explanation CSVs
+artifacts/*
+!artifacts/reports/
+artifacts/reports/*
+!artifacts/reports/explainability/
+artifacts/reports/explainability/*
+!artifacts/reports/explainability/*.csv

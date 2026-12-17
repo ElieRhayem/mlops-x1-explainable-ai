@@ -1,0 +1,51 @@
+
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: docker/mlflow.Dockerfile
+
+    container_name: x1-mlflow
+
+    ports:
+      - "5000:5000"
+
+    volumes:
+      - ./docker-data/mlflow:/mlflow-data
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+
+    container_name: x1-api
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_REGISTRY_URI: http://mlflow:5000
+      MONITORING_DB_PATH: /monitoring-data/predictions.db
+
+    volumes:
+      - ./docker-data/monitoring:/monitoring-data
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+    restart: unless-stopped
